@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: stg_part
+    description: "Staging model for part data, including manufacturing details and retail pricing. Includes SCD Type 2 logic for history tracking."
+    config:
+      tags: ['parts']
+    columns:
+      - name: part_id
+        data_type: number
+        description: "Primary key / Natural key for the part."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: part_name
+        data_type: varchar
+        description: "The full name of the part."
+
+      - name: part_manufacturer
+        data_type: varchar
+        description: "The name of the company that manufactured the part."
+
+      - name: part_brand
+        data_type: varchar
+        description: "The brand name associated with the part."
+
+      - name: part_type
+        data_type: varchar
+        description: "The category or material specification of the part (e.g., BRASS, STEEL)."
+
+      - name: part_size
+        data_type: number
+        description: "The physical size or dimensions of the part."
+
+      - name: part_container
+        data_type: varchar
+        description: "The type of packaging or container used for the part."
+
+      - name: part_retail_price
+        data_type: number
+        description: "The standard list price or retail value of the part."
+
+      - name: part_comment
+        data_type: varchar
+        description: "Additional remarks or notes regarding the part."
+
+      - name: snapshot_timestamp
+        data_type: timestamp_ntz
+        description: "The timestamp when the record was captured by the snapshot process."
+
+      - name: valid_from
+        data_type: timestamp_ntz
+        description: "The start timestamp of the record's validity period."
+
+      - name: valid_to
+        data_type: timestamp_ntz
+        description: "The end timestamp of the record's validity period. NULL or far-future dates indicate the record is still active."
+
+      - name: is_current
+        data_type: boolean
+        description: "Flag indicating if this is the most recent version of the part record."

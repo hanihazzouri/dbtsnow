@@ -1,0 +1,80 @@
+models:
+  - name: stg_orders
+    description: "Orders table"
+    config:
+      tags: ["fact_table"]
+      #schema: custom_schema
+    columns:
+      - name: order_id
+        data_type: number
+        description: "Natural key for order from source system"
+        config:
+          tags: ["source_system"]
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                # where: "created_at >= current_date - interval '3 days'"
+                where: '1=1'
+                tags: ["test_tag_1", "test_tag_2"]
+
+      - name: customer_id
+        data_type: number
+        description: "Natural key for customer from source system"
+        data_tests:
+          - not_null:
+              config:
+                severity: error #if set to warn it will never error
+                warn_if: '>10'
+                error_if: '>100'
+          - relationships:
+              arguments:
+                to: ref('stg_customer')
+                field: customer_id
+
+      - name: order_status_code
+        data_type: varchar
+        description: "Status code of order"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['F', 'O', 'P']
+              config:
+                severity: warn
+
+      - name: total_price
+        data_type: number
+        description: "Total price of the order"
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                inclusive: true
+                severity: error
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              arguments:
+                column_type: number
+
+      - name: order_date
+        data_type: date
+        description: "The date the order was placed"
+
+      - name: order_priority
+        data_type: varchar
+        description: "Order priority"
+        data_tests:
+          - accepted_values:
+              values: ['1-URGENT', '2-HIGH', '3-MEDIUM', '4-NOT SPECIFIED', '5-LOW']
+
+      - name: order_clerk
+        data_type: varchar
+        description: "The identifier for the clerk who processed the order"
+
+      - name: order_shipping_priority
+        data_type: number
+        description: "Priority for shipping"
+
+      - name: order_comment
+        data_type: varchar
+        description: "Comment for order"

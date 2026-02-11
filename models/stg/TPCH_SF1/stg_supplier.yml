@@ -1,0 +1,76 @@
+models:
+  - name: stg_supplier
+    description: "A central type 2 dimensional table containing supplier information"
+    data_tests:
+      - record_valid_dates: #checks that end date is greater than start date
+          arguments:
+            start_column: valid_from
+            end_column: valid_to
+            
+      - dbt_utils.mutually_exclusive_ranges: #checks that valid from and valid to dates dont overlap
+          lower_bound_column: valid_from
+          upper_bound_column: valid_to
+          partition_by: supplier_id
+
+    columns:
+      - name: supplier_sk
+        data_type: varchar
+        description: "The unique primary key for each supplier record"
+        data_tests:
+          - unique
+          - not_null
+
+      - name: supplier_id
+        data_type: number
+        description: "The supplier natural key"
+        data_tests:
+          - not_null
+
+      - name: supplier_name
+        data_type: varchar
+        description: "Supplier name from source system"
+
+      - name: supplier_phone
+        data_type: varchar
+        description: "Supplier phone number from source system"
+
+      - name: supplier_address
+        data_type: varchar
+        description: "Supplier address from source system"
+
+      - name: supplier_account_balance
+        data_type: number
+        description: "Supplier account balance"
+
+      - name: nation_id
+        data_type: number
+        description: "Forign Key for nations"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_nation')
+                field: nation_id
+
+      - name: supplier_comment
+        data_type: varchar
+        description: "Comment field"
+
+      - name: snapshot_timestamp
+        data_type: timestamp_ntz
+        description: "Record timestamp"
+
+      - name: valid_from
+        data_type: timestamp_ntz
+        description: "Record valid from"
+
+      - name: valid_to
+        data_type: timestamp_ntz
+        description: "Record valid to"
+
+      - name: is_current
+        data_type: boolean
+        description: "Flag indicating the active record. True if the record is the most recent version; False if it is historical."
+        data_tests:
+          - accepted_values:
+              values: [true, false]

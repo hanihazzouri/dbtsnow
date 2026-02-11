@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: stg_lineitem
+    description: "Staging model containing detailed line-level records for customer orders, including pricing, shipping, and fulfillment information."
+
+    columns:
+      - name: order_id
+        data_type: number
+        description: "Unique identifier of the order associated with this line item."
+
+      - name: part_id
+        data_type: number
+        description: "Unique identifier of the part or product ordered."
+
+      - name: supplier_id
+        data_type: number
+        description: "Unique identifier of the supplier providing the part."
+
+      - name: line_item_number
+        data_type: number
+        description: "Sequence number of the line item within the order."
+
+      - name: line_item_quantity
+        data_type: number
+        description: "Quantity of the part ordered in this line item."
+
+      - name: line_item_extended_price
+        data_type: number
+        description: "Total price of the line item before discount and tax (quantity x unit price)."
+
+      - name: line_item_discount
+        data_type: number
+        description: "Discount applied to the line item, expressed as a decimal or percentage."
+
+      - name: line_item_tax
+        data_type: number
+        description: "Tax rate applied to the line item."
+
+      - name: line_item_return_flag_code
+        data_type: varchar
+        description: "Indicator showing whether the line item has been returned (e.g., R = Returned, N = Not Returned)."
+
+      - name: line_item_status_code
+        data_type: varchar
+        description: "Current fulfillment status of the line item (e.g., shipped, pending, cancelled)."
+
+      - name: line_item_shipping_date
+        data_type: date
+        description: "Date on which the line item was shipped to the customer."
+
+      - name: line_item_commit_date
+        data_type: date
+        description: "Date by which the supplier committed to ship the line item."
+
+      - name: line_item_receipt_date
+        data_type: date
+        description: "Date on which the customer received the line item."
+
+      - name: line_item_shipping_instructions
+        data_type: varchar
+        description: "Special instructions for shipping and handling the line item."
+
+      - name: line_item_shipping_mode
+        data_type: varchar
+        description: "Method of shipment used for delivery (e.g., air, ground, express)."
+
+      - name: line_item_comment
+        data_type: varchar
+        description: "Free-text comments or notes related to the line item."

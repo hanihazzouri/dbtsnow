@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: stg_partsupp
+    description: "Staging model for part and supplier relationships based on TPC-H data. This model tracks historical changes in inventory levels and costs using SCD Type 2 logic."
+    # config:
+    #   tags: ["finance", "inventory"]
+    
+    columns:
+      - name: part_supplier_sk
+        description: "Hashed surrogate key using part_id and supplier_id. Acts as the primary key for a specific version of a part-supplier relationship."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: part_id
+        description: "Natural key for the part."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_parts')
+                field: part_id
+
+      - name: supplier_id
+        description: "Natural key for the supplier (PS_SUPPKEY)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supplier')
+                field: supplier_id
+
+      - name: available_quantity
+        description: "The quantity of the part currently held by the supplier."
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: number
+          - dbt_utils.expression_is_true:
+              expression: "> 0"
+
+      - name: supply_cost
+        description: "The cost charged by the supplier for the part."
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              column_type: number
+
+      - name: part_supplier_comment
+        description: "Commentary associated with the part-supplier relationship."
+
+      - name: snapshot_timestamp
+        description: "The original dbt_updated_at timestamp from the snapshot."
+
+      - name: valid_from
+        description: "The timestamp indicating the start of this record's validity."
+        data_tests:
+          - not_null
+
+      - name: valid_to
+        description: "The timestamp indicating when this record was superseded. '9999-12-31' indicates the current record."
+
+      - name: is_current
+        description: "Boolean flag indicating if the record is the most recent version for that part-supplier combination."
+        data_tests:
+          - not_null
+          # Standard check to ensure chronological integrity
+
+    # Model-level tests for SCD Type 2 Integrity
+    data_tests:
+      - dbt_utils.mutually_exclusive_ranges:
+          lower_bound_column: valid_from
+          upper_bound_column: valid_to
+          partition_by: part_supplier_id # Partitioning by the Natural Key components
+      - record_valid_dates:
+          arguments:
+            start_column: valid_from
+            end_column: valid_to

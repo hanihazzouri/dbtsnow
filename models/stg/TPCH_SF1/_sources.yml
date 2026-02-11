@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: RAW
+    database: RAW  # The database nanme
+    schema: TPCH_SF1     # The dataset name
+    tables:
+      - name: CUSTOMER
+      - name: LINEITEM
+      - name: NATION
+      - name: ORDERS
+      - name: PART
+      - name: PARTSUPP
+      - name: REGION
+      - name: SUPPLIER

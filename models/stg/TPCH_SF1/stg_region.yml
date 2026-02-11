@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: stg_region  # Must match the .sql filename exactly
+    description: "A central type 2 dimensional table containing region information."
+    data_tests:
+      - record_valid_dates: #checks that end date is greater than start date
+          arguments:
+            start_column: valid_from
+            end_column: valid_to
+
+      - dbt_utils.mutually_exclusive_ranges: #checks that valid from and valid to dates dont overlap
+          lower_bound_column: valid_from
+          upper_bound_column: valid_to
+          partition_by: region_id
+
+    columns:
+      - name: region_sk
+        data_type: varchar  # Required if contract enforced is true
+        description: "The unique primary key for each region record."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: region_id
+        data_type: number
+        description: "The natural key for each region from the source system"
+        data_tests:
+          - not_null
+          
+      - name: is_current
+        description: "Flag indicating the currently active record for a customer."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
